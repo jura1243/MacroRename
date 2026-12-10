@@ -5,6 +5,8 @@ and a sequential number with a configurable start value.
 
 Repository: [github.com/jura1243/MacroRename](https://github.com/jura1243/MacroRename)
 
+Russian version: [README.ru.md](README.ru.md)
+
 ## Features
 
 - Launch from the plugins menu: **F11 → "Rename files..."**
