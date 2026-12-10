@@ -1,177 +1,177 @@
-# MacroRename — плагин переименования файлов для far2l
+# MacroRename — file renaming plugin for far2l
 
-Переименование файлов по шаблону с макросами: старое имя, старое расширение
-и порядковый номер с настраиваемым начальным числом.
+Rename files using a name template with macros: the old name, the old extension,
+and a sequential number with a configurable start value.
 
-Репозиторий: [github.com/jura1243/MacroRename](https://github.com/jura1243/MacroRename)
+Repository: [github.com/jura1243/MacroRename](https://github.com/jura1243/MacroRename)
 
-## Возможности
+## Features
 
-- Вызов из меню плагинов: **F11 → «Переименование файлов...»**
-- Обрабатывает **выделенные файлы** активной панели; если выделения нет —
-  файл под курсором
-- Шаблон нового имени с макросами:
+- Launch from the plugins menu: **F11 → "Rename files..."**
+- Processes the **selected files** of the active panel; if nothing is selected,
+  the file under the cursor
+- New name template with macros:
 
-  | Макрос | Значение |
+  | Macro | Meaning |
   |---|---|
-  | `[N]` | имя старого файла **без расширения** |
-  | `[E]` | расширение старого файла **без точки** |
-  | `[C]` | порядковый номер: начальное число + позиция файла в списке (с 0) |
+  | `[N]` | old file name **without extension** |
+  | `[E]` | old file extension **without the dot** |
+  | `[C]` | sequential number: start number + file position in the list (0-based) |
 
-  Макросы можно писать и строчными буквами (`[n]`, `[e]`, `[c]`),
-  комбинировать с любым текстом и использовать несколько раз.
-- Начальный номер задаётся отдельным полем в диалоге (только цифры)
-- Шаблон и начальный номер запоминаются между запусками
-  (`~/.config/far2l/plugins/macrorename/config.ini`), у поля шаблона есть история
-- Существующие файлы **не перезаписываются**: если целевое имя занято,
-  файл пропускается и попадает в счётчик ошибок
-- Каталоги тоже переименовываются (для них `[E]` — часть после последней точки,
-  если она есть); `..` и `.` пропускаются
-- После работы панель обновляется, выводится итог:
-  сколько переименовано, сколько имён не изменилось, сколько ошибок
+  Macros can also be written in lowercase (`[n]`, `[e]`, `[c]`),
+  combined with any text, and used multiple times.
+- The start number is set in a separate dialog field (digits only)
+- The template and the start number are remembered between runs
+  (`~/.config/far2l/plugins/macrorename/config.ini`); the template field has a history
+- Existing files are **never overwritten**: if the target name is taken,
+  the file is skipped and counted as an error
+- Directories are renamed as well (for them `[E]` is the part after the last dot,
+  if any); `..` and `.` are skipped
+- After the operation the panel is refreshed and a summary is shown:
+  how many files were renamed, how many names were unchanged, how many errors
 
-### Как разбирается имя
+### How names are split
 
 - `photo.jpg` → `[N]` = `photo`, `[E]` = `jpg`
 - `archive.tar.gz` → `[N]` = `archive.tar`, `[E]` = `gz`
-- `Makefile` → `[N]` = `Makefile`, `[E]` = пусто
-- `.bashrc` → `[N]` = `.bashrc`, `[E]` = пусто (точка в начале — не расширение)
+- `Makefile` → `[N]` = `Makefile`, `[E]` = empty
+- `.bashrc` → `[N]` = `.bashrc`, `[E]` = empty (a leading dot is not an extension)
 
-## Примеры шаблонов
+## Template examples
 
-| Шаблон | Начальный номер | Было | Станет |
+| Template | Start number | Before | After |
 |---|---|---|---|
 | `photo_[C].[E]` | 1 | `img001.jpg`, `img002.jpg` | `photo_1.jpg`, `photo_2.jpg` |
-| `[N]_копия.[E]` | — | `report.pdf` | `report_копия.pdf` |
+| `[N]_copy.[E]` | — | `report.pdf` | `report_copy.pdf` |
 | `[C].[E]` | 100 | `a.txt`, `b.txt` | `100.txt`, `101.txt` |
 | `[N] ([C]).[E]` | 5 | `song.mp3` | `song (5).mp3` |
-| `префикс_[N].[E]` | — | `doc.odt` | `префикс_doc.odt` |
+| `prefix_[N].[E]` | — | `doc.odt` | `prefix_doc.odt` |
 
-Если шаблон не содержит `[C]`, номер всё равно не мешает: он просто не используется.
-Шаблон `[N].[E]` оставляет имена без изменений (такие файлы считаются «не изменившимися»).
+If the template does not contain `[C]`, the number does no harm: it is simply not used.
+The template `[N].[E]` leaves names unchanged (such files are counted as "unchanged").
 
-## Локализация
+## Localization
 
-Интерфейс плагина переведён на английский и русский языки. Файлы перевода
-лежат в `configs/plug/` и при сборке копируются рядом с модулем плагина
+The plugin interface is translated into English and Russian. Translation files
+live in `configs/plug/` and are copied next to the plugin module at build time
 (`Plugins/MacroRename/plug/`):
 
-| Файл | Язык |
+| File | Language |
 |---|---|
-| `MacroRenameEng.lng` | английский (запасной, если язык far2l не поддержан) |
-| `MacroRenameRus.lng` | русский |
+| `MacroRenameEng.lng` | English (fallback if the far2l language is not supported) |
+| `MacroRenameRus.lng` | Russian |
 
-Язык выбирается автоматически по текущему языку интерфейса far2l
-(Параметры → Основные настройки → Язык). Строки в `.lng` идут в порядке
-перечисления `M*` в `src/MacroRename.cpp` — при добавлении новых строк
-порядок должен совпадать в обоих файлах и в перечислении.
+The language is selected automatically based on the current far2l interface language
+(F9 → Options → Languages). Strings in `.lng` follow the order of the `M*`
+enumeration in `src/MacroRename.cpp` — when adding new strings, the order must match
+in both files and in the enumeration.
 
-**Справка (F1):** в диалоге плагина нажмите **F1** — откроется встроенная
-справка far2l с описанием макросов и порядка работы. Файлы справки:
-`configs/plug/MacroRenameEng.hlf` и `configs/plug/MacroRenameRus.hlf`
-(тема `Contents`, язык выбирается по языку справки far2l).
+**Help (F1):** press **F1** in the plugin dialog — the built-in far2l help opens
+with a description of the macros and the workflow. Help files:
+`configs/plug/MacroRenameEng.hlf` and `configs/plug/MacroRenameRus.hlf`
+(topic `Contents`, the language is selected based on the far2l help language).
 
-## Сборка
+## Building
 
-Из корня репозитория far2l:
+From the root of the far2l repository:
 
 ```bash
 cmake -B _build -DCMAKE_BUILD_TYPE=Release
 cmake --build _build --target MacroRename
 ```
 
-Если каталог сборки уже настроен (как `_build` в этом репозитории),
-достаточно второй команды.
+If the build directory is already configured (like `_build` in this repository),
+the second command alone is enough.
 
-Результат сборки:
+Build result:
 
 ```
 _build/install/Plugins/MacroRename/plug/MacroRename.far-plug-wide
 ```
 
-Отключить плагин при сборке: `-DMACRORENAME=no`.
+To disable the plugin at build time: `-DMACRORENAME=no`.
 
-## Установка и запуск
+## Installation and launching
 
-far2l ищет плагины **относительно своего собственного расположения**:
-рекурсивно сканируется каталог `Plugins` рядом с far2l (файлы `*.far-plug-*`).
+far2l looks for plugins **relative to its own location**:
+the `Plugins` directory next to far2l is scanned recursively (files `*.far-plug-*`).
 
-### Вариант 1: запуск собранного far2l (проще всего)
+### Option 1: run the built far2l (the easiest way)
 
-Сборка уже кладёт плагин куда нужно:
+The build already puts the plugin where it belongs:
 
 ```bash
 cd /path/to/far2l/_build/install
 ./far2l
 ```
 
-Далее **F11 → «Переименование файлов...»**.
+Then **F11 → "Rename files..."**.
 
-### Вариант 2: установка в уже имеющийся far2l
+### Option 2: install into an existing far2l
 
 ```bash
-# системная установка (нужен root)
+# system-wide installation (requires root)
 sudo cp -r _build/install/Plugins/MacroRename /usr/lib/far2l/Plugins/
 
-# либо portable-сборка
+# or a portable build
 cp -r _build/install/Plugins/MacroRename /path/to/far2l/Plugins/
 ```
 
-Перезапустите far2l — плагины загружаются при старте.
+Restart far2l — plugins are loaded at startup.
 
-### Вариант 3: персональный каталог плагинов (без root)
+### Option 3: personal plugins directory (no root required)
 
-В far2l: **F9 → Параметры → Параметры менеджера внешних модулей →
-«Путь к персональным плагинам»** — укажите каталог, например
-`~/.config/far2l/Plugins`, и скопируйте туда `MacroRename`:
+In far2l: **F9 → Options → Plugins manager settings →
+"Path for personal plugins:"** — specify a directory, e.g.
+`~/.config/far2l/Plugins`, and copy `MacroRename` there:
 
 ```bash
 mkdir -p ~/.config/far2l/Plugins
 cp -r _build/install/Plugins/MacroRename ~/.config/far2l/Plugins/
 ```
 
-То же самое без диалога, ключом при запуске:
+The same without the dialog, via a startup switch:
 
 ```bash
 far2l -set:System.PersonalPluginsPath=$HOME/.config/far2l/Plugins
 ```
 
-## Использование
+## Usage
 
-1. Откройте в far2l каталог с файлами.
-2. Выделите файлы для переименования (Insert / Ctrl+T и т.п.).
-   Без выделения будет обработан только файл под курсором.
-3. **F11 → «Переименование файлов...»**
-4. В диалоге:
-   - **Шаблон нового имени** — например `photo_[C].[E]`
-     (стрелки вверх/вниз — история шаблонов);
-   - **Начальный номер** — с какого числа начинать нумерацию (по умолчанию 1);
-   - кнопка **«Переименовать»** (Enter) — выполнить, **«Отмена»** (Esc) — выйти.
-5. Появится итоговое сообщение, панель обновится.
+1. Open a directory with files in far2l.
+2. Select the files to rename (Insert / Ctrl+T, etc.).
+   Without a selection, only the file under the cursor is processed.
+3. **F11 → "Rename files..."**
+4. In the dialog:
+   - **New name template** — e.g. `photo_[C].[E]`
+     (Up/Down arrows — template history);
+   - **Start number** — the number to start counting from (default 1);
+   - the **"Rename"** button (Enter) — perform the renaming, **"Cancel"** (Esc) — exit.
+5. A summary message appears and the panel is refreshed.
 
-Порядок нумерации — порядок файлов в панели (с учётом текущей сортировки).
-Номер файла = начальный номер + его позиция в списке, начиная с 0.
+The numbering order is the order of files in the panel (respecting the current sorting).
+File number = start number + its position in the list, starting from 0.
 
-### Ограничения
+### Limitations
 
-- Плагин работает только с файловой панелью (не с панелью плагина и не с деревом).
-- Новое имя не должно содержать `/`; пустое имя, `.` и `..` отклоняются.
-- Занятые имена не перезаписываются — такие файлы пропускаются с ошибкой.
-- Файлы переименовываются в том же каталоге; перенос в другой каталог не поддерживается.
+- The plugin works only with a file panel (not with a plugin panel or the tree).
+- The new name must not contain `/`; empty names, `.` and `..` are rejected.
+- Taken names are not overwritten — such files are skipped with an error.
+- Files are renamed within the same directory; moving to another directory is not supported.
 
-## Устройство
+## Internals
 
-Один файл `src/MacroRename.cpp`, четыре экспорта API far2l:
+A single file `src/MacroRename.cpp`, four far2l API exports:
 
-| Экспорт | Назначение |
+| Export | Purpose |
 |---|---|
-| `SetStartupInfoW` | сохраняет `PluginStartupInfo`/`FSF`, читает настройки из ini |
-| `GetPluginInfoW` | пункт меню F11 «Переименование файлов...» |
-| `OpenPluginW` | диалог шаблона, переименование, обновление панели |
-| `GetMinFarVersionW` | минимальная версия far2l |
+| `SetStartupInfoW` | stores `PluginStartupInfo`/`FSF`, reads settings from the ini |
+| `GetPluginInfoW` | the F11 menu item "Rename files..." |
+| `OpenPluginW` | the template dialog, renaming, panel refresh |
+| `GetMinFarVersionW` | the minimum far2l version |
 
-Переименование выполняется `MoveFile` (WinPort): функция отказывает,
-если целевое имя уже существует, поэтому потеря данных исключена.
-Список файлов берётся через `FCTL_GETSELECTEDPANELITEM`
-(или `FCTL_GETCURRENTPANELITEM` без выделения), каталог — `FCTL_GETPANELDIR`,
-обновление панели — `FCTL_UPDATEPANEL` + `FCTL_REDRAWPANEL`.
+Renaming is performed by `MoveFile` (WinPort): the function fails
+if the target name already exists, so data loss is impossible.
+The file list is obtained via `FCTL_GETSELECTEDPANELITEM`
+(or `FCTL_GETCURRENTPANELITEM` without a selection), the directory via `FCTL_GETPANELDIR`,
+and the panel is refreshed with `FCTL_UPDATEPANEL` + `FCTL_REDRAWPANEL`.
